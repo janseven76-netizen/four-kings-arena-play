@@ -44,7 +44,7 @@ button:active,button.active{transform:translateY(.15cqw);background:#356097}
 .name-col input{width:100%;background:#060d1e;color:#f8fafc;border:1px solid #475569;border-radius:.35cqw;padding:.35cqw .5cqw;font:inherit;font-size:1.25cqw}
 #supply{position:absolute;top:10.4%;width:100%;text-align:center;font-size:1.3cqw;color:#ffdd94;pointer-events:none}
 #touch, #rotate,.mobile{display:none}
-@media (any-pointer:coarse),(max-height:520px){
+@media (any-pointer:coarse),(max-height:520px),(orientation:portrait){
  #touch{position:fixed;inset:auto 2% max(2%,env(safe-area-inset-bottom));display:flex;gap:1.7vw;pointer-events:none}
  #touch button{width:min(9vw,16dvh);height:min(9vw,16dvh);max-width:86px;max-height:86px;border-radius:50%;padding:0;font-size:2.5vw;background:#08152aa3;pointer-events:auto;border:2px solid #ceedffae}
  #pause{min-height:30px}
@@ -55,7 +55,13 @@ button:active,button.active{transform:translateY(.15cqw);background:#356097}
  #touch button:last-child.active{background:#f28343}
  .mobile{display:block}.desktop{display:none}
 }
-@media (orientation:portrait){#rotate{display:grid;position:fixed;inset:0;place-content:center;background:#101e39;font-size:5vw;z-index:2}}
+@media (orientation:portrait){
+ body{align-content:start;padding-top:max(4vh,16px)}
+ #touch{bottom:max(6vh,env(safe-area-inset-bottom));left:3%;right:3%;width:94%!important;gap:2.5vw!important}
+ #touch button{width:min(14vw,70px)!important;height:min(14vw,70px)!important;font-size:4vw!important}
+ #touch button[data-act="ult"]{font-size:3.2vw!important}
+ #touch button:nth-child(7){width:100%!important;border-radius:8vw!important}
+}
 #draft{background:#020b20d9;padding-bottom:8cqw;gap:2.5cqw}
 #draft h2{font-size:3cqw;letter-spacing:.35cqw;color:#ffe6a5}
  .hide,.pad-hidden{display:none!important}
@@ -75,7 +81,7 @@ button:active,button.active{transform:translateY(.15cqw);background:#356097}
 #touch button[data-act="ult"]{font-size:1.9vw;border-color:#ffcd62;color:#ffde88}
 #touch button[data-act="ult"].ready{background:#cc7819;color:white}
 #loadout{max-width:85%;line-height:1.7;text-align:center;white-space:pre-line}
-@media(any-pointer:coarse),(max-height:520px){
+@media(any-pointer:coarse),(max-height:520px),(orientation:portrait){
  #touch{display:grid;grid-template-columns:repeat(2,1fr) 1fr repeat(3,1fr);grid-template-rows:repeat(2,1fr);
  width:96%;grid-template-columns:auto auto 1fr auto auto auto;gap:1vw}
  #touch button{width:min(8vw,13dvh);height:min(8vw,13dvh)}
@@ -4663,16 +4669,15 @@ globalThis.FKA = (() => {
   $('restart').onclick = restart
   addEventListener('blur',pause)
   document.addEventListener('visibilitychange',()=>{if(document.hidden) pause()})
-  portrait.addEventListener('change',()=>{if(portrait.matches) pause()})
 
   const draft=new FKA.AT005.ChoiceOverlay($('draft'),{
     onChoose(index){
-      if(document.hidden||portrait.matches||!game.choose(index))return false
+      if(document.hidden||!game.choose(index))return false
       resetFrame()
       return true
     },
     onRefresh(){
-      if(document.hidden||portrait.matches||!game.refresh||!game.refresh())return false
+      if(document.hidden||!game.refresh||!game.refresh())return false
       snap=game.snapshot()
       syncDraft()
       return true
