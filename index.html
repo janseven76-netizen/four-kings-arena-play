@@ -217,9 +217,9 @@ weapons.sword3={...weapons.sword3,range:172,radius:46}
 weapons.gun1={...weapons.gun1,speed:17}
 weapons.gun2={...weapons.gun2,speed:20}
 weapons.gun3={...weapons.gun3,speed:19}
-weapons.fire1={...weapons.fire1,range:360,cooldown:20,windup:4,attackTime:12,speed:12.5}
-weapons.fire2={...weapons.fire2,range:540,cooldown:26,windup:6,attackTime:15,speed:13.5}
-weapons.fire3={...weapons.fire3,range:500,cooldown:40,windup:6,attackTime:16,interval:11}
+weapons.fire1={...weapons.fire1,damage:9,range:360,cooldown:20,windup:4,attackTime:12,speed:12.5}
+weapons.fire2={...weapons.fire2,damage:13,range:540,cooldown:26,windup:6,attackTime:15,speed:13.5}
+weapons.fire3={...weapons.fire3,range:500,cooldown:40,windup:11,attackTime:21,interval:11}
 for (const [i,name] of ['皮鞭','荆棘光鞭','星辉雷鞭'].entries()) {
 const tier=i+1
 const w=weapons['pact'+tier]
@@ -497,7 +497,7 @@ f.blinkTriggered=true
 }else{
 f.dash=10;f.immune=Math.max(f.immune,5)
 }
-}else if(f.classId==='assassin'&&input.ult&&!f.backstepCd){
+}else if(f.classId==='assassin'&&input.ult){
 const behindDir=-(o.facing||1)
 const targetX=clamp(o.position.x+behindDir*44,26,934)
 p.x=targetX
@@ -505,7 +505,7 @@ p.y=o.position.y
 f.vx=0;f.vy=0
 f.facing=Math.sign(o.position.x-p.x)||-behindDir
 f.dash=0
-f.backstepCd=120
+f.backstepCd=0
 f.backstepBuff=90
 f.cd=0
 f.backstepTriggered=true
@@ -655,7 +655,7 @@ const dx=o.position.x-x,dy=o.position.y-y
 const angle=Math.atan2(dy,Math.max(1,Math.abs(dx)))
 const wave={id:++serial,shield:0,rewarded:false}
 const reach=Math.round(w.range*(has(f,'pulse')?1.12:1))
-const power=({warrior:.88,ranger:1.22,mage:1.08}[f.classId]||1)+.11*level(f,'power')+(has(f,'edge')?.12:0)+(f.empowered?.35:0)+
+const power=({warrior:.88,ranger:1.22,mage:1.00}[f.classId]||1)+.11*level(f,'power')+(has(f,'edge')?.12:0)+(f.empowered?.35:0)+
 (f.vx*dir<0?.20*level(f,'step'):0)
 function spawn(kind,damage,props={}){
 s.attacks.push({owner:f.id,weaponId:w.id,x,y:y-30,kind,dir,wave,reach,age:0,
@@ -721,8 +721,8 @@ break
 slash(w.routeId==='pact'?'whip':'slash',w.damage,reach)
 if(w.attackKind==='star')spawn('star',8,{x:x+clamp(dx,-220,220),y:o.position.y-224,vy:w.speed,radius:20,life:20})
 }else if(w.attackKind==='storm'){
-spawn('storm',w.damage,{x:x+clamp(dx,-reach,reach),y:o.position.y-30,life:w.life,interval:w.interval,age:-4})
-volley('fireball',1,0,0,Math.round(w.damage*1.5),14,reach+60)
+spawn('storm',w.damage,{x:x+clamp(dx,-reach,reach),y:o.position.y-30,life:w.life,interval:w.interval,age:-9})
+volley('fireball',1,0,0,Math.round(w.damage*1.1),13.5,reach+60)
 }else volley(w.attackKind,w.count||1,w.angle||0,w.attackKind==='burst'?w.interval:0,w.damage,w.speed,reach)
 }
 function minions(active){
@@ -865,15 +865,15 @@ if(a.tracking){
 const p=enemy(owner(a.owner)).position
 a.x+=clamp(p.x-a.x,-9,9);a.y+=clamp(p.y-30-a.y,-9,9)
 }else{
-if((a.homing&&(a.turnUsed||0)<0.31)||(a.mageHoming&&(a.turnUsed||0)<0.96)){
+if((a.homing&&(a.turnUsed||0)<0.31)||(a.mageHoming&&(a.turnUsed||0)<0.42)){
 const tp=enemy(owner(a.owner)).position
 const curAng=Math.atan2(a.vy,a.vx)
 const tgtAng=Math.atan2((tp.y-30)-a.y,tp.x-a.x)
 let diff=tgtAng-curAng
 while(diff>Math.PI)diff-=Math.PI*2
 while(diff<-Math.PI)diff+=Math.PI*2
-const cone=a.mageHoming?1.31:0.49
-const rate=a.mageHoming?0.055:0.018
+const cone=a.mageHoming?0.65:0.49
+const rate=a.mageHoming?0.026:0.018
 if(Math.abs(diff)<cone){
 const step=Math.max(-rate,Math.min(rate,diff))
 const spd=Math.hypot(a.vx,a.vy)
@@ -935,7 +935,6 @@ charge(o,12+level(o,'riposte')*14)
 effect(o,'parry','护卫完美格挡')
 o.perfectCount=(o.perfectCount||0)+1
 parries.push(o.id)
-if(o.classId==='summoner'){summon(o,true);summon(o,true)}
 }
 }
 if(a.absorbed)break
