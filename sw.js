@@ -1,4 +1,4 @@
-const CACHE = 'fka-play-99957977';
+const CACHE = 'fka-play-96aed7bc';
 const CORE = ['./', './index.html'];
 self.addEventListener('install', e => {
   self.skipWaiting();
