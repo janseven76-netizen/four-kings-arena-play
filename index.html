@@ -45,22 +45,25 @@ button:active,button.active{transform:translateY(.15cqw);background:#356097}
 #supply{position:absolute;top:10.4%;width:100%;text-align:center;font-size:1.3cqw;color:#ffdd94;pointer-events:none}
 #touch, #rotate,.mobile{display:none}
 @media (any-pointer:coarse),(max-height:520px),(orientation:portrait){
- #touch{position:fixed;inset:auto 2% max(2%,env(safe-area-inset-bottom));display:flex;gap:1.7vw;pointer-events:none}
- #touch button{width:min(9vw,16dvh);height:min(9vw,16dvh);max-width:86px;max-height:86px;border-radius:50%;padding:0;font-size:2.5vw;background:#08152aa3;pointer-events:auto;border:2px solid #ceedffae}
- #pause{min-height:30px}
- #supply{top:max(10.4%,calc(2.3% + 32px))}
+ #touch{position:absolute;inset:auto 2% 2.5%;width:96%;display:grid;grid-template-columns:auto auto 1fr auto auto auto;grid-template-rows:repeat(2,1fr);gap:1.2cqw;pointer-events:none;z-index:3}
+ #touch button{width:8.6cqw;height:8.6cqw;max-width:86px;max-height:86px;border-radius:50%;padding:0;font-size:2.4cqw;background:#08152aa3;pointer-events:auto;border:2px solid #ceedffae}
+ #touch button[data-act="ult"]{font-size:1.9cqw;border-color:#ffcd62;color:#ffde88}
+ #touch button[data-act="ult"].ready{background:#cc7819;color:white}
+ #touch button:nth-child(3){grid-column:4}
+ #touch button:nth-child(1){grid-column:1;grid-row:2}
+ #touch button:nth-child(2){grid-column:2;grid-row:2}
+ #touch button:nth-child(6){grid-column:4;grid-row:2}
+ #touch button:nth-child(7){grid-column:5/7;grid-row:2;width:100%;max-width:none;border-radius:4.5cqw;border-color:#ffd38e;background:#92451dba}
+ #touch button:nth-child(7).active{background:#f28343}
+ #pause{min-height:24px}
+ #supply{top:max(10.4%,calc(2.3% + 26px))}
  #touch .active{background:#3484bfcc}
- #touch button:nth-child(3){margin-left:auto}
- #touch button:last-child{border-color:#ffd38e;background:#92451dba}
- #touch button:last-child.active{background:#f28343}
  .mobile{display:block}.desktop{display:none}
 }
+/* 微信等锁死竖屏的手机浏览器：自动将整个游戏画面顺时针旋转 90° 铺满全屏，横拿手机即原生全屏手感 */
 @media (orientation:portrait){
- body{align-content:start;padding-top:max(4vh,16px)}
- #touch{bottom:max(6vh,env(safe-area-inset-bottom));left:3%;right:3%;width:94%!important;gap:2.5vw!important}
- #touch button{width:min(14vw,70px)!important;height:min(14vw,70px)!important;font-size:4vw!important}
- #touch button[data-act="ult"]{font-size:3.2vw!important}
- #touch button:nth-child(7){width:100%!important;border-radius:8vw!important}
+ body{display:block;position:relative;width:100vw;height:100dvh;overflow:hidden}
+ main{position:fixed;top:50%;left:50%;width:min(100dvh,177.77778vw);height:auto;aspect-ratio:16/9;transform:translate(-50%,-50%) rotate(90deg);transform-origin:center center}
 }
 #draft{background:#020b20d9;padding-bottom:8cqw;gap:2.5cqw}
 #draft h2{font-size:3cqw;letter-spacing:.35cqw;color:#ffe6a5}
@@ -78,19 +81,7 @@ button:active,button.active{transform:translateY(.15cqw);background:#356097}
 .at005-choice-desc,.at005-lock-hint{font-size:1.45cqw;color:#e1ebff}
 .at005-lock-hint{margin-top:1cqw}
 #pause{top:1%;min-height:0;padding:.45cqw .1cqw}
-#touch button[data-act="ult"]{font-size:1.9vw;border-color:#ffcd62;color:#ffde88}
-#touch button[data-act="ult"].ready{background:#cc7819;color:white}
 #loadout{max-width:85%;line-height:1.7;text-align:center;white-space:pre-line}
-@media(any-pointer:coarse),(max-height:520px),(orientation:portrait){
- #touch{display:grid;grid-template-columns:repeat(2,1fr) 1fr repeat(3,1fr);grid-template-rows:repeat(2,1fr);
- width:96%;grid-template-columns:auto auto 1fr auto auto auto;gap:1vw}
- #touch button{width:min(8vw,13dvh);height:min(8vw,13dvh)}
- #touch button:nth-child(3){grid-column:4}
- #touch button:nth-child(1){grid-column:1;grid-row:2}
- #touch button:nth-child(2){grid-column:2;grid-row:2}
- #touch button:nth-child(6){grid-column:4;grid-row:2}
- #touch button:nth-child(7){grid-column:5/7;grid-row:2;width:100%;border-radius:5vw}
-}
 </style>
 </head>
 <body>
