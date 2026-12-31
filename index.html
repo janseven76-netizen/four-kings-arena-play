@@ -426,7 +426,7 @@ globalThis.FKA = (() => {
       shield:r.shield,maxShield:r.shield,ex:0,maxEx:r.ex,
       action:'idle',actionTick:0,gear:[],perks:{},cast:null,boost:false,blocking:false,
       cd:0,stun:0,immune:0,breakTime:0,parry:0,lock:0,regen:0,dash:0,dashCd:0,backstepCd:0,backstepBuff:0,
-      dashChain:0,dashChainTimer:0,ramChainCount:0,ramChainWindow:0,dashHit:false,
+      dashChain:0,dashChainTimer:0,ramChainCount:0,ramChainWindow:0,dashHit:false,autoTurnCd:0,
       mageStunCount:0,mageStunDecay:0,guardDead:false,summonCharge:0,slow:0,
       hitCount:0,comboWindow:0,summonCd:0,energyLock:0,clock:0,minionFrenzy:0,
       comboDealt:0,comboHits:0,comboDecay:0}
@@ -444,7 +444,7 @@ globalThis.FKA = (() => {
     f.actionTick++
     f.clock++
     // 注意：immune 按全局 60Hz 有效帧在 step() 顶层递减，不放此处！
-    for(const k of ['riposte','cd','stun','breakTime','parry','lock','regen','dash','dashCd','backstepCd','backstepBuff','dashChainTimer','ramChainWindow','mageStunDecay','slow','comboWindow','summonCd','energyLock','minionFrenzy','comboDecay'])
+    for(const k of ['riposte','cd','stun','breakTime','parry','lock','regen','dash','dashCd','backstepCd','backstepBuff','dashChainTimer','ramChainWindow','autoTurnCd','mageStunDecay','slow','comboWindow','summonCd','energyLock','minionFrenzy','comboDecay'])
       if(f[k]>0)f[k]--
     if(!f.dashChainTimer)f.dashChain=0
     if(!f.ramChainWindow)f.ramChainCount=0
@@ -461,12 +461,14 @@ globalThis.FKA = (() => {
     if(f.cast&&f.actionTick>=f.duration){f.cast=null;f.ultimate=false}
     const free=!f.stun&&!f.cast&&!f.breakTime&&!f.dash
     const target=Math.sign(o.position.x-p.x)||f.facing
-    // 允许直接按左右键瞬间转向（含格挡时回头挡刺客背刺），松开时再柔和自动朝向对手
+    // 允许直接按左右键瞬间转向（手动无 CD，含格挡时回头挡刺客背刺）；松开时非射手柔和自动朝向对手
     if(side!==0&&!f.stun&&!f.breakTime&&!f.dash){
       f.facing=side;f.turn=0
     }else if(free&&!f.blocking){
       if(target===f.facing)f.turn=0
-      else if(++f.turn>=9){f.facing=target;f.turn=0}
+      else if(f.classId==='ranger'){
+        if(!f.autoTurnCd&&++f.turn>=9){f.facing=target;f.turn=0;f.autoTurnCd=30}
+      }else if(++f.turn>=9){f.facing=target;f.turn=0}
     }
     const counterAttack=f.blocking&&input.attack&&f.riposte
     f.blocking=!!(free&&input.block&&!counterAttack)
@@ -539,6 +541,10 @@ globalThis.FKA = (() => {
         f.cd=0
         f.backstepTriggered=true
       }else if((f.classId!=='assassin'&&input.ult&&f.ex>=f.maxEx)||(input.attack&&!f.cd)){
+        // 射手攻击自动面向敌人方向（自动转向 0.5s=30帧 CD，手动按左右转向无 CD）
+        if(f.classId==='ranger'&&!f.autoTurnCd&&target!==f.facing){
+          f.facing=target;f.turn=0;f.autoTurnCd=30
+        }
         const w=weapons[f.weaponId]
         f.cast=w.id
         f.ultimate=!!(f.classId!=='assassin'&&input.ult&&f.ex>=f.maxEx)
