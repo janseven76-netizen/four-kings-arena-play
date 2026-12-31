@@ -475,14 +475,8 @@ const dashMul=Math.max(.65,1-.14*level(f,'fleet')-(hasY&&f.classId==='assassin'?
 f.dashCd=Math.max(36,Math.round(r.dash*dashMul))
 f.dashHit=false
 if(f.classId==='assassin'){
-f.dashChain=f.dashChainTimer>0?f.dashChain+1:1
-f.dashChainTimer=180
 f.dash=12;f.immune=Math.max(f.immune,14)
-if(f.dashChain>=5){
-f.dashCd=150;f.dashChain=0;f.dashOverheat=true
-}else{
-f.dashCd=Math.max(20,Math.round(26*dashMul))
-}
+f.dashCd=0
 }else if(f.classId==='warrior'){
 f.dash=14;f.dashParried=false
 }else if(f.classId==='summoner'){
