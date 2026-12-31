@@ -511,8 +511,8 @@ globalThis.FKA = (() => {
             f.dashCd=Math.max(20,Math.round(26*dashMul))
           }
         }else if(f.classId==='warrior'){
-          // 战士冲刺持续 14 帧，期间 70% 减伤 + 霸体无僵直，且冲撞敌人有僵直
-          f.dash=14
+          // 战士冲刺持续 14 帧，期间可触发一次完美格挡，其余攻击享受 70% 减伤 + 霸体无僵直，且冲撞敌人有僵直
+          f.dash=14;f.dashParried=false
         }else if(f.classId==='summoner'){
           // 加强召唤师闪避距离
           f.dash=13;f.immune=Math.max(f.immune,6)
@@ -845,6 +845,17 @@ globalThis.FKA = (() => {
         }
         // 普通格挡扣 1 HP 后共用存活跨层觉醒判定（保留致死优先）
         checkAwaken(o)
+        return
+      }
+      // 战士闪避（冲刺）期间迎击敌人攻击/弹道：触发一次完美格挡（7帧顿帧 + 84帧0.1x反击窗 + 强化反击）
+      if(o.classId==='warrior'&&o.dash>0&&!o.dashParried&&!s.counter&&!a.wave.rewarded){
+        o.dashParried=true
+        a.wave.rewarded=true;o.immune=Math.max(o.immune,9);o.cd=0
+        o.shield=Math.min(o.maxShield,o.shield+10)
+        o.riposte=84;o.reward=true
+        charge(o,12+level(o,'riposte')*14)
+        effect(o,'parry','冲刺完美格挡')
+        o.perfectCount=(o.perfectCount||0)+1;parries.push(o.id)
         return
       }
       const back=(a.forceBack||!front)&&f.classId==='assassin'
