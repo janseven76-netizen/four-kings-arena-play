@@ -87,7 +87,7 @@ button:active,button.active{transform:translateY(.15cqw);background:#356097}
 <body>
 <main>
 <canvas id="stage" width="960" height="540" aria-label="云上校场对战"></canvas>
-<section id="loading">正在加载角色…</section>
+<section id="loading">正在进入五个大傻个…（首次后将自动秒开）</section>
 <section id="menu" hidden>
   <h1>五个大傻个</h1>
   <div class="kicker">云上校场　◆　人机对战</div>
@@ -4772,5 +4772,5 @@ globalThis.FKA = (() => {
 })
 
 </script>
-</body>
+<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(()=>{})}</script></body>
 </html>
